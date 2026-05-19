@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tracking DO - SITTA</title>
+    <link rel="stylesheet" href="css/style.css">
+    <!-- Vue.js 2 -->
+    <script src="https://cdn.jsdelivr.net/npm/vue@2.6.14/dist/vue.js"></script>
+</head>
+
+<body>
+    <div id="app">
+        <!-- Navigasi -->
+        <nav class="navbar">
+            <div class="brand">SITTA</div>
+            <div>
+                <a href="index.html">Beranda</a>
+                <a href="stok.html">Stok Bahan Ajar</a>
+                <a href="tracking.html">Tracking DO</a>
+            </div>
+        </nav>
+
+        <div class="container">
+            <!-- Menampilkan Data Tracking -->
+            <div class="panel">
+                <div class="panel-header">
+                    <h2>Status Pengiriman Delivery Order (DO)</h2>
+                </div>
+
+                <div v-for="(data, noDO) in tracking" :key="noDO" class="panel"
+                    style="border-left: 5px solid var(--primary-color);">
+                    <h3>Nomor DO: {{ noDO }}</h3>
+                    <div style="display: flex; gap: 20px; flex-wrap: wrap;">
+                        <div style="flex: 1; min-width: 250px;">
+                            <p><strong>NIM:</strong> <span v-text="data.nim"></span></p>
+                            <p><strong>Nama:</strong> <span v-text="data.nama"></span></p>
+                            <p><strong>Paket:</strong> {{ data.paket }}</p>
+                        </div>
+                        <div style="flex: 1; min-width: 250px;">
+                            <p><strong>Ekspedisi:</strong> {{ data.ekspedisi }}</p>
+                            <p><strong>Tanggal Kirim:</strong> {{ data.tanggalKirim }}</p>
+                            <p><strong>Total:</strong> Rp {{ data.total }}</p>
+                            <p><strong>Status:</strong> <span class="badge badge-success">{{ data.status }}</span></p>
+                        </div>
+                    </div>
+
+                    <h4 style="margin-top: 15px;">Riwayat Perjalanan:</h4>
+                    <ul>
+                        <li v-for="log in data.perjalanan" :key="log.waktu">
+                            {{ log.waktu }} - {{ log.keterangan }}
+                        </li>
+                    </ul>
+                </div>
+                <div v-if="Object.keys(tracking).length === 0">
+                    <p class="text-center">Belum ada data pengiriman.</p>
+                </div>
+            </div>
+
+            <!-- Form Tambah DO -->
+            <div class="panel">
+                <div class="panel-header">
+                    <h2>Buat Delivery Order (DO) Baru</h2>
+                </div>
+                <form @submit.prevent="simpanDO">
+                    <div class="form-row">
+                        <div class="form-group form-col">
+                            <label>Nomor DO (Auto Generated)</label>
+                            <input type="text" v-model="formData.noDO" class="form-control" disabled>
+                        </div>
+                        <div class="form-group form-col">
+                            <label>Tanggal Kirim</label>
+                            <input type="date" v-model="formData.tanggalKirim" class="form-control">
+                            <span v-if="errors.tanggalKirim" class="error-text">{{ errors.tanggalKirim }}</span>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group form-col">
+                            <label>NIM</label>
+                            <input type="text" v-model="formData.nim" class="form-control" maxlength="15">
+                            <span v-if="errors.nim" class="error-text">{{ errors.nim }}</span>
+                        </div>
+                        <div class="form-group form-col">
+                            <label>Nama Mahasiswa</label>
+                            <input type="text" v-model="formData.nama" class="form-control">
+                            <span v-if="errors.nama" class="error-text">{{ errors.nama }}</span>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group form-col">
+                            <label>Ekspedisi</label>
+                            <select v-model="formData.ekspedisi" class="form-control">
+                                <option value="">-- Pilih Ekspedisi --</option>
+                                <option v-for="eks in pengirimanList" :value="eks.nama">{{ eks.kode }} - {{ eks.nama }}
+                                </option>
+                            </select>
+                            <span v-if="errors.ekspedisi" class="error-text">{{ errors.ekspedisi }}</span>
+                        </div>
+                        <div class="form-group form-col">
+                            <label>Paket Bahan Ajar</label>
+                            <select v-model="formData.paketKode" class="form-control">
+                                <option value="">-- Pilih Paket --</option>
+                                <option v-for="pkt in paket" :value="pkt.kode">{{ pkt.kode }} ({{ pkt.nama }})</option>
+                            </select>
+                            <span v-if="errors.paketKode" class="error-text">{{ errors.paketKode }}</span>
+
+                            <!-- Menampilkan isi paket setelah dipilih -->
+                            <div v-show="selectedPaketDetail"
+                                style="margin-top:10px; padding:10px; background:#e9ecef; border-radius:4px;">
+                                <strong>Isi Paket:</strong>
+                                <ul>
+                                    <li v-for="isi in selectedPaketDetail?.isi" :key="isi">{{ isi }}</li>
+                                </ul>
+                                <strong>Total Harga:</strong> Rp {{ selectedPaketDetail?.harga }}
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Total Biaya (Otomatis)</label>
+                        <input type="text" :value="'Rp ' + formData.total" class="form-control" disabled>
+                    </div>
+
+                    <div style="margin-top: 20px;">
+                        <button type="submit" class="btn btn-primary">Simpan Delivery Order</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/tracking-app.js"></script>
+</body>
+
+</html>
